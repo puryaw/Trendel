@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>رستوران آرمان — منو</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --bg:#0e0b08;
+  --surface:#161210;
+  --card:#1e1814;
+  --border:#2e2420;
+  --amber:#e8a325;
+  --amber-light:#f5c842;
+  --amber-dim:#7a5510;
+  --red:#c0392b;
+  --green:#27ae60;
+  --text:#f0ebe3;
+  --muted:#8a7a68;
+  --radius:16px;
+}
+
+html,body{height:100%;overflow:hidden;}
+
+body{
+  font-family:'Vazirmatn',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;flex-direction:column;
+  max-width:480px;margin:0 auto;
+  position:relative;
+}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* ══ SCREENS ══ */
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.4s ease,transform 0.4s ease;
+  transform:translateY(20px);
+  background:var(--bg);
+}
+.screen.active{
+  opacity:1;pointer-events:all;
+  transform:translateY(0);
+}
+
+/* ══ LANDING SCREEN ══ */
+#landing{
+  justify-content:flex-end;
+  background:
+    linear-gradient(180deg,rgba(14,11,8,0) 0%,rgba(14,11,8,0.7) 50%,rgba(14,11,8,1) 80%),
+    linear-gradient(135deg,#3d1a00,#1a0d00);
+  overflow:hidden;
+}
+
+.hero-bg{
+  position:absolute;inset:0;
+  display:grid;place-items:center;
+  font-size:18rem;
+  opacity:0.12;
+  animation:bgFloat 8s ease-in-out infinite;
+  pointer-events:none;
+  filter:blur(2px);
+}
+
+.landing-content{
+  position:relative;z-index:2;
+  padding:2rem 1.5rem 2.5rem;
+}
+
+.restaurant-badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(232,163,37,0.15);
+  border:1px solid rgba(232,163,37,0.3);
+  color:var(--amber);
+  font-size:0.72rem;font-weight:700;
+  padding:0.35rem 0.9rem;border-radius:100px;
+  margin-bottom:1rem;
+}
+.badge-dot{width:6px;height:6px;background:#27ae60;border-radius:50%;animation:pulse 2s infinite;}
+
+.restaurant-name{
+  font-size:2.8rem;font-weight:900;
+  line-height:1;letter-spacing:-0.03em;
+  margin-bottom:0.4rem;
+}
+.restaurant-name span{
+  background:linear-gradient(135deg,var(--amber),var(--amber-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+.restaurant-sub{color:var(--muted);font-size:0.85rem;margin-bottom:2rem;line-height:1.5;}
+
+.landing-actions{display:flex;flex-direction:column;gap:0.8rem;}
+
+.btn-menu{
+  background:linear-gradient(135deg,var(--amber),var(--amber-light));
+  color:#0e0b08;border:none;
+  padding:1.1rem;border-radius:var(--radius);
+  font-family:'Vazirmatn',sans-serif;
+  font-size:1.1rem;font-weight:900;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:0.6rem;
+  box-shadow:0 8px 30px rgba(232,163,37,0.35);
+  transition:transform 0.2s,box-shadow 0.2s;
+  animation:pulse-btn 2.5s ease-in-out infinite;
+}
+.btn-menu:active{transform:scale(0.97);}
+
+.landing-row{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;}
+
+.btn-secondary{
+  background:rgba(255,255,255,0.06);
+  border:1px solid var(--border);
+  color:var(--text);padding:0.9rem;
+  border-radius:var(--radius);
+  font-family:'Vazirmatn',sans-serif;
+  font-size:0.9rem;font-weight:600;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:0.5rem;
+  transition:background 0.2s,border-color 0.2s;
+}
+.btn-secondary:active{background:rgba(255,255,255,0.1);}
+.btn-secondary.amber{border-color:var(--amber-dim);color:var(--amber);}
+
+.landing-info{
+  display:flex;justify-content:space-around;
+  margin-top:1.2rem;padding-top:1.2rem;
+  border-top:1px solid var(--border);
+}
+.info-chip{display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--muted);}
+
+/* ══ MENU SCREEN ══ */
+#menu{overflow:hidden;}
+
+.menu-header{
+  padding:1rem 1.2rem 0;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+
+.menu-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:0.8rem;
+}
+.back-btn{
+  background:rgba(255,255,255,0.06);border:1px solid var(--border);
+  color:var(--text);width:36px;height:36px;border-radius:50%;
+  cursor:pointer;display:grid;place-items:center;font-size:1rem;
+  font-family:'Vazirmatn',sans-serif;
+}
+.menu-title{font-size:1rem;font-weight:800;}
+.cart-btn{
+  background:var(--amber);border:none;
+  color:#0e0b08;width:36px;height:36px;border-radius:50%;
+  cursor:pointer;display:grid;place-items:center;font-size:1rem;
+  position:relative;font-family:'Vazirmatn',sans-serif;
+  transition:transform 0.2s;
+}
+.cart-btn:active{transform:scale(0.9);}
+.cart-count{
+  position:absolute;top:-4px;left:-4px;
+  background:var(--red);color:#fff;
+  font-size:0.6rem;font-weight:800;
+  width:16px;height:16px;border-radius:50%;
+  display:grid;place-items:center;
+}
+
+/* Search */
+.search-bar{
+  display:flex;align-items:center;gap:0.6rem;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:0.6rem 0.9rem;
+  margin-bottom:0.8rem;
+}
+.search-bar input{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-family:'Vazirmatn',sans-serif;
+  font-size:0.85rem;direction:rtl;
+}
+.search-bar input::placeholder{color:var(--muted);}
+.search-icon{color:var(--muted);font-size:0.9rem;}
+
+/* Categories */
+.cats{
+  display:flex;gap:0.5rem;
+  overflow-x:auto;padding-bottom:0.8rem;
+  scrollbar-width:none;
+}
+.cats::-webkit-scrollbar{display:none;}
+.cat-pill{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--muted);
+  padding:0.4rem 1rem;border-radius:100px;
+  font-family:'Vazirmatn',sans-serif;
+  font-size:0.78rem;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  transition:all 0.2s;flex-shrink:0;
+}
+.cat-pill.active{
+  background:var(--amber);color:#0e0b08;
+  border-color:var(--amber);
+}
+
+/* Menu list */
+.menu-list{
+  flex:1;overflow-y:auto;
+  padding:0.8rem 1.2rem 6rem;
+}
+
+.cat-label{
+  font-size:0.7rem;font-weight:800;
+  color:var(--amber);text-transform:uppercase;
+  letter-spacing:0.08em;
+  margin:1.2rem 0 0.6rem;
+  display:flex;align-items:center;gap:0.6rem;
+}
+.cat-label::after{
+  content:'';flex:1;height:1px;
+  background:var(--border);
+}
+
+.menu-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);
+  display:flex;gap:0.8rem;
+  padding:0.9rem;margin-bottom:0.6rem;
+  transition:border-color 0.2s,transform 0.15s;
+  cursor:pointer;
+}
+.menu-item:active{transform:scale(0.98);}
+.menu-item.popular{border-color:rgba(232,163,37,0.3);}
+
+.item-emoji{
+  width:64px;height:64px;flex-shrink:0;
+  background:linear-gradient(135deg,#2a1f10,#1a1208);
+  border-radius:12px;display:grid;place-items:center;
+  font-size:2rem;border:1px solid var(--border);
+}
+
+.item-info{flex:1;min-width:0;}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;}
+.item-name{font-size:0.9rem;font-weight:700;line-height:1.3;}
+.popular-tag{
+  background:rgba(232,163,37,0.15);color:var(--amber);
+  font-size:0.6rem;font-weight:800;
+  padding:0.15rem 0.5rem;border-radius:100px;
+  flex-shrink:0;white-space:nowrap;
+}
+.item-desc{color:var(--muted);font-size:0.75rem;line-height:1.5;margin:0.3rem 0 0.5rem;}
+.item-footer{display:flex;justify-content:space-between;align-items:center;}
+.item-price{
+  font-size:0.95rem;font-weight:900;
+  background:linear-gradient(135deg,var(--amber),var(--amber-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+.add-btn{
+  background:var(--amber);border:none;
+  color:#0e0b08;
+  width:30px;height:30px;border-radius:50%;
+  font-size:1.1rem;cursor:pointer;
+  display:grid;place-items:center;
+  font-family:'Vazirmatn',sans-serif;
+  transition:transform 0.15s,box-shadow 0.15s;
+  font-weight:900;
+}
+.add-btn:active{transform:scale(0.85);}
+
+.qty-ctrl{
+  display:flex;align-items:center;gap:0.4rem;
+}
+.qty-btn{
+  background:var(--border);border:none;color:var(--text);
+  width:26px;height:26px;border-radius:50%;
+  font-size:1rem;cursor:pointer;
+  display:grid;place-items:center;
+  font-family:'Vazirmatn',sans-serif;font-weight:700;
+}
+.qty-num{font-size:0.85rem;font-weight:800;min-width:20px;text-align:center;}
+
+/* ══ CART SCREEN ══ */
+#cart{overflow:hidden;}
+
+.cart-header{
+  padding:1rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+}
+.cart-header h2{font-size:1rem;font-weight:800;flex:1;}
+
+.cart-list{
+  flex:1;overflow-y:auto;
+  padding:1rem 1.2rem;
+}
+
+.cart-item{
+  display:flex;align-items:center;gap:0.8rem;
+  padding:0.8rem 0;
+  border-bottom:1px solid var(--border);
+}
+.cart-item-emoji{font-size:1.8rem;width:44px;text-align:center;}
+.cart-item-info{flex:1;}
+.cart-item-name{font-size:0.85rem;font-weight:700;margin-bottom:0.2rem;}
+.cart-item-price{font-size:0.8rem;color:var(--amber);font-weight:700;}
+.cart-item-ctrl{display:flex;align-items:center;gap:0.4rem;}
+
+.cart-footer{
+  padding:1rem 1.2rem;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+}
+.cart-total-row{
+  display:flex;justify-content:space-between;
+  margin-bottom:0.8rem;
+  font-size:0.9rem;
+}
+.cart-total-label{color:var(--muted);}
+.cart-total-val{font-weight:900;color:var(--amber);font-size:1.1rem;}
+.cart-note{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:0.7rem 0.9rem;
+  width:100%;font-family:'Vazirmatn',sans-serif;
+  color:var(--text);font-size:0.8rem;outline:none;
+  resize:none;margin-bottom:0.8rem;direction:rtl;
+  min-height:60px;
+}
+.cart-note::placeholder{color:var(--muted);}
+.order-btn{
+  width:100%;
+  background:linear-gradient(135deg,var(--amber),var(--amber-light));
+  color:#0e0b08;border:none;
+  padding:1rem;border-radius:var(--radius);
+  font-family:'Vazirmatn',sans-serif;
+  font-size:1rem;font-weight:900;
+  cursor:pointer;
+}
+
+/* ══ RESERVE SCREEN ══ */
+#reserve{overflow-y:auto;}
+
+.reserve-header{
+  padding:1rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+  position:sticky;top:0;z-index:10;
+}
+.reserve-header h2{font-size:1rem;font-weight:800;flex:1;}
+
+.reserve-body{padding:1.2rem;}
+
+.reserve-hero{
+  background:linear-gradient(135deg,#2a1f10,#1a1208);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.5rem;text-align:center;
+  margin-bottom:1.5rem;
+}
+.reserve-hero-icon{font-size:3rem;margin-bottom:0.5rem;}
+.reserve-hero h3{font-size:1.1rem;font-weight:800;margin-bottom:0.3rem;}
+.reserve-hero p{color:var(--muted);font-size:0.8rem;}
+
+.form-group{margin-bottom:1rem;}
+.form-label{font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:0.4rem;display:block;}
+.form-input{
+  width:100%;
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);padding:0.8rem 1rem;
+  border-radius:10px;font-family:'Vazirmatn',sans-serif;
+  font-size:0.85rem;outline:none;direction:rtl;
+  transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--amber);}
+.form-input::placeholder{color:var(--muted);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;}
+
+.people-grid{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.people-btn{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--muted);padding:0.5rem 1rem;
+  border-radius:8px;font-family:'Vazirmatn',sans-serif;
+  font-size:0.85rem;font-weight:700;cursor:pointer;
+  transition:all 0.2s;
+}
+.people-btn.active{background:var(--amber);color:#0e0b08;border-color:var(--amber);}
+
+.reserve-btn{
+  width:100%;
+  background:linear-gradient(135deg,var(--amber),var(--amber-light));
+  color:#0e0b08;border:none;
+  padding:1rem;border-radius:var(--radius);
+  font-family:'Vazirmatn',sans-serif;
+  font-size:1rem;font-weight:900;
+  cursor:pointer;margin-top:0.5rem;
+}
+
+/* ══ CONTACT SCREEN ══ */
+#contact{overflow-y:auto;}
+.contact-header{
+  padding:1rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  position:sticky;top:0;z-index:10;
+}
+.contact-header h2{font-size:1rem;font-weight:800;flex:1;}
+
+.contact-body{padding:1.2rem;display:flex;flex-direction:column;gap:0.8rem;}
+
+.contact-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;
+  cursor:pointer;transition:border-color 0.2s,transform 0.15s;
+}
+.contact-card:active{transform:scale(0.97);}
+.contact-card.call{border-color:rgba(39,174,96,0.4);}
+.contact-card.map{border-color:rgba(232,163,37,0.3);}
+.contact-card.insta{border-color:rgba(192,57,43,0.3);}
+
+.contact-icon{
+  width:48px;height:48px;border-radius:14px;
+  display:grid;place-items:center;font-size:1.4rem;
+  flex-shrink:0;
+}
+.contact-card.call .contact-icon{background:rgba(39,174,96,0.15);}
+.contact-card.map .contact-icon{background:rgba(232,163,37,0.1);}
+.contact-card.insta .contact-icon{background:rgba(192,57,43,0.1);}
+
+.contact-info{}
+.contact-title{font-size:0.9rem;font-weight:700;margin-bottom:0.2rem;}
+.contact-val{color:var(--muted);font-size:0.8rem;}
+
+.hours-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.2rem;
+}
+.hours-title{font-size:0.85rem;font-weight:800;margin-bottom:0.8rem;color:var(--amber);}
+.hours-row{
+  display:flex;justify-content:space-between;
+  padding:0.4rem 0;border-bottom:1px solid var(--border);
+  font-size:0.8rem;
+}
+.hours-row:last-child{border:none;}
+.hours-day{color:var(--muted);}
+.hours-time{font-weight:600;}
+
+/* ══ BOTTOM NAV ══ */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;
+  background:rgba(14,11,8,0.95);
+  border-top:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+  z-index:50;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:0.2rem;
+  padding:0.5rem;cursor:pointer;
+  font-size:0.65rem;font-weight:600;color:var(--muted);
+  transition:color 0.2s;border:none;background:none;
+  font-family:'Vazirmatn',sans-serif;
+}
+.nav-item.active{color:var(--amber);}
+.nav-item .nav-icon{font-size:1.3rem;line-height:1;}
+
+/* ══ TOAST ══ */
+.toast{
+  position:fixed;top:1rem;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--green);color:#fff;
+  padding:0.7rem 1.4rem;border-radius:100px;
+  font-size:0.85rem;font-weight:700;
+  z-index:999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,0.3);
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ══ EMPTY CART ══ */
+.empty-cart{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;flex:1;gap:0.8rem;
+  color:var(--muted);padding:2rem;text-align:center;
+}
+.empty-cart-icon{font-size:4rem;opacity:0.4;}
+.empty-cart-text{font-size:0.9rem;}
+
+/* ══ ANIMATIONS ══ */
+@keyframes bgFloat{
+  0%,100%{transform:scale(1) rotate(0deg);}
+  50%{transform:scale(1.1) rotate(5deg);}
+}
+@keyframes pulse{
+  0%,100%{opacity:1;}50%{opacity:0.4;}
+}
+@keyframes pulse-btn{
+  0%,100%{box-shadow:0 8px 30px rgba(232,163,37,0.35);}
+  50%{box-shadow:0 8px 40px rgba(232,163,37,0.6);}
+}
+@keyframes pop{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.3);}
+  100%{transform:scale(1);}
+}
+.pop{animation:pop 0.3s ease;}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══ LANDING ══ -->
+<div class="screen active" id="landing">
+  <div class="hero-bg">🍽️</div>
+  <div class="landing-content">
+    <div class="restaurant-badge">
+      <span class="badge-dot"></span>
+      الان باز هستیم · تا ۱۲ شب
+    </div>
+    <h1 class="restaurant-name"><span>رستوران</span><br/>آرمان</h1>
+    <p class="restaurant-sub">غذای اصیل ایرانی · از ۱۳۸۵<br/>تهران، خیابان ولیعصر</p>
+
+    <div class="landing-actions">
+      <button class="btn-menu" onclick="go('menu')">
+        🍽️ مشاهده منو
+      </button>
+      <div class="landing-row">
+        <button class="btn-secondary amber" onclick="go('reserve')">
+          📅 رزرو میز
+        </button>
+        <button class="btn-secondary" onclick="go('contact')">
+          📞 تماس
+        </button>
+      </div>
+    </div>
+
+    <div class="landing-info">
+      <div class="info-chip">⭐ ۴.۸</div>
+      <div class="info-chip">🕐 ۱۵ دقیقه آماده‌سازی</div>
+      <div class="info-chip">🚗 پارکینگ رایگان</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MENU ══ -->
+<div class="screen" id="menu">
+  <div class="menu-header">
+    <div class="menu-top">
+      <button class="back-btn" onclick="go('landing')">←</button>
+      <span class="menu-title">منوی رستوران آرمان</span>
+      <button class="cart-btn" onclick="go('cart')">
+        🛒
+        <span class="cart-count" id="cartCount" style="display:none">0</span>
+      </button>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="جستجو در منو..." id="searchInput" oninput="filterMenu()"/>
+    </div>
+    <div class="cats" id="cats">
+      <button class="cat-pill active" onclick="filterCat(this,'all')">همه</button>
+      <button class="cat-pill" onclick="filterCat(this,'popular')">⭐ پرطرفدار</button>
+      <button class="cat-pill" onclick="filterCat(this,'starter')">پیش‌غذا</button>
+      <button class="cat-pill" onclick="filterCat(this,'main')">غذای اصلی</button>
+      <button class="cat-pill" onclick="filterCat(this,'grill')">کباب و گریل</button>
+      <button class="cat-pill" onclick="filterCat(this,'drink')">نوشیدنی</button>
+      <button class="cat-pill" onclick="filterCat(this,'dessert')">دسر</button>
+    </div>
+  </div>
+  <div class="menu-list" id="menuList"></div>
+</div>
+
+<!-- ══ CART ══ -->
+<div class="screen" id="cart">
+  <div class="cart-header">
+    <button class="back-btn" onclick="go('menu')">←</button>
+    <h2>سبد خرید</h2>
+  </div>
+  <div class="cart-list" id="cartList"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">مجموع</span>
+      <span class="cart-total-val" id="cartTotal"></span>
+    </div>
+    <textarea class="cart-note" placeholder="توضیحات سفارش (آلرژی، درخواست خاص...)"></textarea>
+    <button class="order-btn" onclick="placeOrder()">✅ ثبت سفارش</button>
+  </div>
+</div>
+
+<!-- ══ RESERVE ══ -->
+<div class="screen" id="reserve">
+  <div class="reserve-header">
+    <button class="back-btn" onclick="go('landing')">←</button>
+    <h2>رزرو میز</h2>
+  </div>
+  <div class="reserve-body">
+    <div class="reserve-hero">
+      <div class="reserve-hero-icon">🪑</div>
+      <h3>میز مورد نظر خود را رزرو کنید</h3>
+      <p>ظرفیت محدود است — از قبل رزرو کنید</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">نام و نام‌خانوادگی</label>
+      <input class="form-input" type="text" placeholder="علی محمدی"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">شماره تماس</label>
+      <input class="form-input" type="tel" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">تاریخ</label>
+        <input class="form-input" type="text" placeholder="۱۴۰۵/۰۳/۲۰"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ساعت</label>
+        <input class="form-input" type="text" placeholder="۲۰:۰۰"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">تعداد نفرات</label>
+      <div class="people-grid">
+        <button class="people-btn" onclick="setPeople(this)">۱ نفر</button>
+        <button class="people-btn active" onclick="setPeople(this)">۲ نفر</button>
+        <button class="people-btn" onclick="setPeople(this)">۳ نفر</button>
+        <button class="people-btn" onclick="setPeople(this)">۴ نفر</button>
+        <button class="people-btn" onclick="setPeople(this)">۵+ نفر</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">مناسبت خاص (اختیاری)</label>
+      <input class="form-input" type="text" placeholder="تولد، سالگرد، ..."/>
+    </div>
+    <button class="reserve-btn" onclick="submitReserve()">📅 ثبت رزرو</button>
+  </div>
+</div>
+
+<!-- ══ CONTACT ══ -->
+<div class="screen" id="contact">
+  <div class="contact-header">
+    <button class="back-btn" onclick="go('landing')">←</button>
+    <h2>تماس با ما</h2>
+  </div>
+  <div class="contact-body">
+    <div class="contact-card call" onclick="showToast('📞 در حال اتصال...')">
+      <div class="contact-icon">📞</div>
+      <div class="contact-info">
+        <div class="contact-title">تماس تلفنی</div>
+        <div class="contact-val">۰۲۱ — ۸۸۱۲۳۴۵۶</div>
+      </div>
+      <span style="color:var(--muted);margin-right:auto">←</span>
+    </div>
+    <div class="contact-card map" onclick="showToast('🗺️ باز کردن نقشه...')">
+      <div class="contact-icon">📍</div>
+      <div class="contact-info">
+        <div class="contact-title">آدرس</div>
+        <div class="contact-val">تهران، ولیعصر، کوچه آرمان، پ ۱۲</div>
+      </div>
+      <span style="color:var(--muted);margin-right:auto">←</span>
+    </div>
+    <div class="contact-card insta" onclick="showToast('📸 باز کردن اینستاگرام...')">
+      <div class="contact-icon">📸</div>
+      <div class="contact-info">
+        <div class="contact-title">اینستاگرام</div>
+        <div class="contact-val">@arman.restaurant</div>
+      </div>
+      <span style="color:var(--muted);margin-right:auto">←</span>
+    </div>
+
+    <div class="hours-card">
+      <div class="hours-title">⏰ ساعات کاری</div>
+      <div class="hours-row"><span class="hours-day">شنبه تا چهارشنبه</span><span class="hours-time">۱۲:۰۰ — ۲۳:۰۰</span></div>
+      <div class="hours-row"><span class="hours-day">پنجشنبه</span><span class="hours-time">۱۲:۰۰ — ۲۴:۰۰</span></div>
+      <div class="hours-row"><span class="hours-day">جمعه</span><span class="hours-time">۱۳:۰۰ — ۲۴:۰۰</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="go('landing');setNav(this)" id="nav0">
+    <span class="nav-icon">🏠</span>خانه
+  </button>
+  <button class="nav-item" onclick="go('menu');setNav(this)" id="nav1">
+    <span class="nav-icon">🍽️</span>منو
+  </button>
+  <button class="nav-item" onclick="go('reserve');setNav(this)" id="nav2">
+    <span class="nav-icon">📅</span>رزرو
+  </button>
+  <button class="nav-item" onclick="go('contact');setNav(this)" id="nav3">
+    <span class="nav-icon">📞</span>تماس
+  </button>
+</nav>
+
+<script>
+// ── DATA ──
+const menuData = [
+  // Popular
+  {id:1,cat:'popular',emoji:'🥘',name:'خورشت قیمه ویژه',desc:'گوشت گوساله تازه با لپه و زعفران اصل',price:185000,popular:true},
+  {id:2,cat:'popular',emoji:'🍢',name:'کباب کوبیده مخصوص',desc:'گوشت تازه با پیاز و ادویه اختصاصی آرمان',price:210000,popular:true},
+  {id:3,cat:'popular',emoji:'☕',name:'قهوه ترک ویژه',desc:'دانه عربیکا تازه با هل اصیل',price:55000,popular:true},
+  // Starter
+  {id:4,cat:'starter',emoji:'🥗',name:'سالاد فصل آرمان',desc:'سبزیجات تازه با سس انار و گردو',price:85000},
+  {id:5,cat:'starter',emoji:'🧆',name:'میرزا قاسمی',desc:'بادمجان کبابی با گوجه و تخم‌مرغ',price:95000},
+  {id:6,cat:'starter',emoji:'🫕',name:'آش رشته سنتی',desc:'با حبوبات تازه و سبزیجات بهاری',price:75000},
+  {id:7,cat:'starter',emoji:'🥙',name:'دلمه برگ مو',desc:'برنج و گوشت در برگ مو با سس آلبالو',price:110000},
+  // Main
+  {id:8,cat:'main',emoji:'🍲',name:'آبگوشت دیزی',desc:'گوشت گردن، نخود و لوبیا — سنگی اصیل',price:165000},
+  {id:9,cat:'main',emoji:'🍛',name:'خورشت فسنجان',desc:'مرغ محلی با رب انار و گردو',price:195000},
+  {id:10,cat:'main',emoji:'🥩',name:'ماهیچه پخته',desc:'ماهیچه گوساله با عصاره طبیعی',price:250000},
+  {id:11,cat:'main',emoji:'🫘',name:'خورشت قورمه‌سبزی',desc:'گوشت و سبزیجات تازه با لوبیا قرمز',price:175000},
+  // Grill
+  {id:12,cat:'grill',emoji:'🥩',name:'جوجه کباب زعفرانی',desc:'مرغ محلی با زعفران و لیمو',price:220000},
+  {id:13,cat:'grill',emoji:'🍗',name:'کباب چنجه',desc:'فیله گوساله با ادویه مخصوص',price:280000},
+  {id:14,cat:'grill',emoji:'🫕',name:'کباب بختیاری',desc:'ترکیب کوبیده و چنجه با سبزی',price:245000},
+  // Drinks
+  {id:15,cat:'drink',emoji:'☕',name:'چای ایرانی',desc:'با نبات و قند',price:25000},
+  {id:16,cat:'drink',emoji:'🧃',name:'دوغ محلی',desc:'دوغ تازه با نعناع',price:35000},
+  {id:17,cat:'drink',emoji:'🍹',name:'شربت خاکشیر',desc:'با گلاب و لیمو',price:45000},
+  {id:18,cat:'drink',emoji:'🫖',name:'دمنوش ترکیبی',desc:'چای سبز با زنجبیل و دارچین',price:55000},
+  // Dessert
+  {id:19,cat:'dessert',emoji:'🍮',name:'شله‌زرد زعفرانی',desc:'برنج ایرانی با زعفران و گلاب',price:65000},
+  {id:20,cat:'dessert',emoji:'🍨',name:'بستنی زعفران',desc:'بستنی سنتی با خامه و پسته',price:75000},
+  {id:21,cat:'dessert',emoji:'🧁',name:'زولبیا بامیه',desc:'تازه و گرم با شربت',price:55000},
+];
+
+// ── STATE ──
+let cart = {};
+let currentCat = 'all';
+let currentSearch = '';
+
+// ── NAVIGATION ──
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  const navMap={landing:0,menu:1,reserve:2,contact:3};
+  if(navMap[id]!==undefined){
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('nav'+navMap[id]).classList.add('active');
+  }
+
+  if(id==='menu') renderMenu();
+  if(id==='cart') renderCart();
+}
+
+function setNav(el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── MENU RENDER ──
+const catNames={popular:'⭐ پرطرفدار',starter:'پیش‌غذا',main:'غذای اصلی',grill:'کباب و گریل',drink:'نوشیدنی',dessert:'دسر'};
+
+function renderMenu(){
+  const list = document.getElementById('menuList');
+  let items = menuData;
+
+  if(currentSearch){
+    items = items.filter(i=>i.name.includes(currentSearch)||i.desc.includes(currentSearch));
+  }
+  if(currentCat!=='all'){
+    items = items.filter(i=>i.cat===currentCat);
+  }
+
+  if(!items.length){
+    list.innerHTML='<div style="text-align:center;padding:3rem;color:var(--muted)">چیزی پیدا نشد 🔍</div>';
+    return;
+  }
+
+  // Group by cat
+  const groups={};
+  items.forEach(item=>{
+    if(!groups[item.cat]) groups[item.cat]=[];
+    groups[item.cat].push(item);
+  });
+
+  const catOrder=['popular','starter','main','grill','drink','dessert'];
+  let html='';
+  catOrder.forEach(cat=>{
+    if(!groups[cat]) return;
+    html+=`<div class="cat-label">${catNames[cat]||cat}</div>`;
+    groups[cat].forEach(item=>{
+      const qty=cart[item.id]||0;
+      html+=`
+      <div class="menu-item${item.popular?' popular':''}" id="item-${item.id}">
+        <div class="item-emoji">${item.emoji}</div>
+        <div class="item-info">
+          <div class="item-top">
+            <div class="item-name">${item.name}</div>
+            ${item.popular?'<span class="popular-tag">پرطرفدار</span>':''}
+          </div>
+          <div class="item-desc">${item.desc}</div>
+          <div class="item-footer">
+            <div class="item-price">${item.price.toLocaleString('fa-IR')} ت</div>
+            ${qty===0
+              ? `<button class="add-btn" onclick="addItem(${item.id})">+</button>`
+              : `<div class="qty-ctrl">
+                  <button class="qty-btn" onclick="removeItem(${item.id})">−</button>
+                  <span class="qty-num">${toFarsiNum(qty)}</span>
+                  <button class="qty-btn" onclick="addItem(${item.id})">+</button>
+                </div>`
+            }
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+  list.innerHTML=html;
+}
+
+function filterCat(el,cat){
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  currentCat=cat;
+  renderMenu();
+}
+
+function filterMenu(){
+  currentSearch=document.getElementById('searchInput').value;
+  renderMenu();
+}
+
+// ── CART LOGIC ──
+function addItem(id){
+  cart[id]=(cart[id]||0)+1;
+  updateCartBadge();
+  renderMenu();
+  showToast('✓ به سبد اضافه شد');
+  // Pop animation on cart btn
+  const btn=document.querySelector('.cart-btn');
+  btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');
+}
+
+function removeItem(id){
+  if(cart[id]>1) cart[id]--;
+  else delete cart[id];
+  updateCartBadge();
+  renderMenu();
+}
+
+function updateCartBadge(){
+  const total=Object.values(cart).reduce((a,b)=>a+b,0);
+  const badge=document.getElementById('cartCount');
+  if(total>0){
+    badge.style.display='grid';
+    badge.textContent=toFarsiNum(total);
+  } else {
+    badge.style.display='none';
+  }
+}
+
+function renderCart(){
+  const list=document.getElementById('cartList');
+  const footer=document.getElementById('cartFooter');
+  const keys=Object.keys(cart);
+
+  if(!keys.length){
+    list.innerHTML=`<div class="empty-cart">
+      <div class="empty-cart-icon">🛒</div>
+      <div class="empty-cart-text">سبد خرید شما خالی است</div>
+      <button onclick="go('menu')" style="margin-top:1rem;background:var(--amber);color:#0e0b08;border:none;padding:0.7rem 1.5rem;border-radius:100px;font-family:'Vazirmatn',sans-serif;font-weight:700;cursor:pointer;">مشاهده منو</button>
+    </div>`;
+    footer.style.display='none';
+    return;
+  }
+
+  let total=0;
+  let html='';
+  keys.forEach(id=>{
+    const item=menuData.find(i=>i.id==id);
+    if(!item) return;
+    const qty=cart[id];
+    const sub=item.price*qty;
+    total+=sub;
+    html+=`
+    <div class="cart-item">
+      <div class="cart-item-emoji">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">${sub.toLocaleString('fa-IR')} ت</div>
+      </div>
+      <div class="cart-item-ctrl">
+        <button class="qty-btn" onclick="removeItem(${id});renderCart()">−</button>
+        <span class="qty-num">${toFarsiNum(qty)}</span>
+        <button class="qty-btn" onclick="addItem(${id});renderCart()">+</button>
+      </div>
+    </div>`;
+  });
+
+  list.innerHTML=html;
+  document.getElementById('cartTotal').textContent=total.toLocaleString('fa-IR')+' تومان';
+  footer.style.display='block';
+}
+
+function placeOrder(){
+  cart={};
+  updateCartBadge();
+  showToast('✅ سفارش شما ثبت شد!');
+  setTimeout(()=>go('landing'),1500);
+}
+
+// ── RESERVE ──
+function setPeople(el){
+  document.querySelectorAll('.people-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+function submitReserve(){
+  showToast('✅ رزرو شما ثبت شد — به زودی تماس می‌گیریم');
+  setTimeout(()=>go('landing'),1800);
+}
+
+// ── TOAST ──
+let toastTimer;
+const toastEl=document.getElementById('toast');
+function showToast(msg){
+  toastEl.textContent=msg;
+  clearTimeout(toastTimer);
+  toastEl.classList.add('show');
+  toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2200);
+}
+
+// ── UTILS ──
+function toFarsiNum(n){
+  return n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+}
+
+// Init
+renderMenu();
+</script>
+</body>
+</html>
